@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Reports — Care Leads Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--navy:#003865;--teal:#007E8C;--teal-light:#e6f4f5;--yellow:#F5A800;--green:#1a7a4a;--green-light:#e8f7ef;--red:#dc2626;--text:#1a2e3b;--muted:#5a7184;--border:#cfe0e8;--bg:#f2f7f9}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Source Sans 3',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+    nav{background:var(--navy);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:64px;gap:1rem}
+    .logo{display:flex;align-items:center;gap:0.65rem;text-decoration:none;flex-shrink:0}
+    .logo-mark{width:36px;height:36px;background:var(--teal);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:white;font-weight:800}
+    .logo-name{font-size:1.1rem;font-weight:800;color:white}.logo-tag{font-size:0.65rem;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:0.05em}
+    .nav-links{display:flex;gap:0.25rem}
+    .nav-link{color:rgba(255,255,255,0.7);text-decoration:none;font-size:0.88rem;font-weight:600;padding:0.4rem 0.9rem;border-radius:6px;transition:all 0.15s}
+    .nav-link:hover,.nav-link.active{background:rgba(255,255,255,0.12);color:white}
+    .nav-right{display:flex;align-items:center;gap:0.75rem;flex-shrink:0}
+    .btn-logout{padding:0.38rem 0.9rem;background:transparent;border:1.5px solid rgba(255,255,255,0.3);border-radius:6px;color:rgba(255,255,255,0.8);font-size:0.82rem;font-weight:600;font-family:'Source Sans 3',sans-serif;cursor:pointer;transition:all 0.15s}
+    .btn-logout:hover{background:rgba(255,255,255,0.1);color:white}
+    .accent-bar{height:4px;background:var(--yellow)}
+
+    .page-header{background:var(--navy);color:white;padding:1.75rem 2rem;border-bottom:3px solid var(--teal)}
+    .page-header-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem}
+    .page-header h1{font-size:1.4rem;font-weight:800}
+    .page-header p{font-size:0.88rem;color:rgba(255,255,255,0.65);margin-top:0.2rem}
+
+    main{flex:1;max-width:1300px;margin:0 auto;padding:1.75rem 1.5rem 3rem;width:100%}
+
+    /* Summary cards */
+    .summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1rem;margin-bottom:1.75rem}
+    .sum-card{background:white;border-radius:10px;border:1px solid var(--border);border-left:4px solid var(--teal);padding:1rem 1.1rem;box-shadow:0 1px 6px rgba(0,56,101,0.05)}
+    .sum-card.yellow{border-left-color:var(--yellow)}.sum-card.green{border-left-color:var(--green)}.sum-card.red{border-left-color:var(--red)}.sum-card.reddit{border-left-color:#ff4500}.sum-card.twitter{border-left-color:#1d9bf0}
+    .sum-label{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:var(--muted)}
+    .sum-value{font-size:1.75rem;font-weight:800;color:var(--navy);line-height:1.1;margin-top:0.2rem}
+    .sum-sub{font-size:0.72rem;color:var(--muted);margin-top:0.15rem}
+
+    /* Filter panel */
+    .filter-panel{background:white;border-radius:11px;border:1px solid var(--border);padding:1.25rem 1.5rem;margin-bottom:1.5rem;box-shadow:0 1px 6px rgba(0,56,101,0.04)}
+    .filter-panel h3{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--teal);margin-bottom:1rem}
+    .filter-row{display:flex;gap:0.75rem;flex-wrap:wrap;align-items:flex-end}
+    .filter-field{display:flex;flex-direction:column;gap:0.3rem}
+    .filter-field label{font-size:0.72rem;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:0.06em}
+    .filter-field input,.filter-field select{padding:0.55rem 0.85rem;border:1.5px solid var(--border);border-radius:7px;font-size:0.88rem;font-family:'Source Sans 3',sans-serif;color:var(--text);outline:none;background:white;transition:border-color 0.15s;min-width:130px}
+    .filter-field input:focus,.filter-field select:focus{border-color:var(--teal)}
+    .filter-field.grow input{min-width:200px}
+    .btn{padding:0.55rem 1.1rem;border:none;border-radius:7px;font-size:0.85rem;font-weight:700;font-family:'Source Sans 3',sans-serif;cursor:pointer;transition:background 0.15s,transform 0.1s;display:inline-flex;align-items:center;gap:0.4rem;white-space:nowrap}
+    .btn:active{transform:scale(0.97)}.btn:disabled{opacity:0.5;cursor:not-allowed}
+    .btn-teal{background:var(--teal);color:white}.btn-teal:hover:not(:disabled){background:#006675}
+    .btn-green{background:var(--green);color:white}.btn-green:hover:not(:disabled){background:#155f3a}
+    .btn-outline{background:white;color:var(--teal);border:1.5px solid var(--teal)}.btn-outline:hover:not(:disabled){background:var(--teal-light)}
+    .btn-yellow{background:var(--yellow);color:var(--navy)}.btn-yellow:hover:not(:disabled){background:#d49200}
+    .spinner{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,0.4);border-top-color:white;border-radius:50%;animation:spin 0.7s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* Results bar */
+    .results-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem}
+    .results-info{font-size:0.88rem;color:var(--muted)}.results-info strong{color:var(--text)}
+    .export-actions{display:flex;gap:0.5rem}
+
+    /* Table */
+    .table-wrap{background:white;border-radius:11px;border:1px solid var(--border);overflow-x:auto;box-shadow:0 2px 10px rgba(0,56,101,0.06)}
+    table{width:100%;border-collapse:collapse;font-size:0.83rem;min-width:900px}
+    thead th{background:#f8fafc;padding:0.7rem 0.9rem;text-align:left;font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);border-bottom:1px solid var(--border);white-space:nowrap;cursor:pointer;user-select:none}
+    thead th:hover{color:var(--teal)}
+    thead th.sorted{color:var(--teal)}.sort-arrow{margin-left:0.25rem;opacity:0.5}.sorted .sort-arrow{opacity:1}
+    tbody tr{border-bottom:1px solid #f1f7fa;cursor:pointer;transition:background 0.1s}
+    tbody tr:last-child{border-bottom:none}
+    tbody tr:hover{background:#f8fafc}
+    tbody td{padding:0.7rem 0.9rem;vertical-align:top}
+    .platform-badge{display:inline-flex;align-items:center;gap:0.3rem;padding:0.18rem 0.55rem;border-radius:4px;font-size:0.7rem;font-weight:700;text-transform:uppercase}
+    .platform-reddit{background:#fff0e8;color:#c0390c}.platform-twitter{background:#e8f4ff;color:#0369a1}
+    .status-badge{display:inline-block;padding:0.18rem 0.55rem;border-radius:4px;font-size:0.7rem;font-weight:700;text-transform:uppercase}
+    .status-new{background:#fef9c3;color:#854d0e}.status-reviewed{background:#dbeafe;color:#1e40af}
+    .status-contacted{background:var(--green-light);color:var(--green)}.status-closed{background:#f1f5f9;color:#64748b}
+    .has-contact{color:var(--teal);font-weight:600}.no-contact{color:#cbd5e1}
+    .keyword-pill{display:inline-block;background:var(--teal-light);color:var(--teal);border-radius:4px;padding:0.08rem 0.4rem;font-size:0.68rem;font-weight:600;margin:0.08rem}
+    .truncate{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .empty-state{text-align:center;padding:4rem 1rem;color:#94a3b8}
+    .empty-state .icon{font-size:2.5rem;margin-bottom:0.75rem}
+
+    /* Pagination */
+    .pagination{display:flex;align-items:center;justify-content:center;gap:0.5rem;padding:1.25rem;border-top:1px solid var(--border)}
+    .page-btn{padding:0.4rem 0.85rem;border:1.5px solid var(--border);border-radius:6px;background:white;font-size:0.83rem;font-weight:600;cursor:pointer;color:var(--text);transition:all 0.15s;font-family:'Source Sans 3',sans-serif}
+    .page-btn:hover{border-color:var(--teal);color:var(--teal)}.page-btn.active{background:var(--teal);color:white;border-color:var(--teal)}.page-btn:disabled{opacity:0.4;cursor:not-allowed}
+    .page-info{font-size:0.82rem;color:var(--muted)}
+
+    /* Detail modal */
+    .overlay{display:none;position:fixed;inset:0;background:rgba(0,30,60,0.5);z-index:100;align-items:flex-start;justify-content:center;padding:2rem 1rem;overflow-y:auto}
+    .overlay.open{display:flex}
+    .modal{background:white;border-radius:14px;border-top:4px solid var(--teal);padding:2rem;width:100%;max-width:680px;box-shadow:0 20px 60px rgba(0,30,60,0.2);margin:auto}
+    .modal-header{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1.5rem}
+    .modal-header h2{font-size:1.05rem;font-weight:800;color:var(--navy);line-height:1.35}
+    .close-btn{background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--muted)}.close-btn:hover{color:var(--text)}
+    .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.7rem 1.5rem;margin-bottom:1.25rem}
+    .detail-row .dl{font-size:0.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em}
+    .detail-row .dv{font-size:0.88rem;color:var(--text);font-weight:500;word-break:break-word;margin-top:0.15rem}
+    .detail-row .dv a{color:var(--teal);text-decoration:none}.detail-row .dv a:hover{text-decoration:underline}
+    .content-box{background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:0.85rem 1rem;font-size:0.85rem;color:var(--text);line-height:1.6;max-height:200px;overflow-y:auto;margin-bottom:1.25rem;white-space:pre-wrap;word-break:break-word}
+    .modal-actions{display:flex;gap:0.6rem;flex-wrap:wrap;align-items:center}
+    .status-select,.notes-input{padding:0.5rem 0.85rem;border:1.5px solid var(--border);border-radius:7px;font-size:0.85rem;font-family:'Source Sans 3',sans-serif;outline:none;transition:border-color 0.15s}
+    .status-select:focus,.notes-input:focus{border-color:var(--teal)}
+    .notes-input{flex:1;min-width:150px}
+
+    .toast{position:fixed;bottom:1.5rem;right:1.5rem;padding:0.75rem 1.25rem;border-radius:8px;color:white;font-size:0.88rem;font-weight:600;z-index:200;opacity:0;transform:translateY(10px);transition:opacity 0.25s,transform 0.25s;pointer-events:none}
+    .toast.show{opacity:1;transform:translateY(0)}.toast.success{background:var(--green)}.toast.error{background:var(--red)}
+    footer{background:var(--navy);color:rgba(255,255,255,0.45);text-align:center;padding:1rem;font-size:0.75rem}
+  </style>
+</head>
+<body>
+<nav>
+  <a class="logo" href="/"><div class="logo-mark">📡</div><div><div class="logo-name">Care Leads Agent</div><div class="logo-tag">Social Media Monitoring</div></div></a>
+  <div class="nav-links">
+    <a class="nav-link" href="/dashboard">Dashboard</a>
+    <a class="nav-link active" href="/reports">Reports</a>
+  </div>
+  <div class="nav-right">
+    <span style="font-size:0.82rem;color:rgba(255,255,255,0.7)">Hello, <strong id="user-name" style="color:white">...</strong></span>
+    <button class="btn-logout" onclick="logout()">Sign Out</button>
+  </div>
+</nav>
+<div class="accent-bar"></div>
+
+<div class="page-header">
+  <div class="page-header-row">
+    <div><h1>Leads Report</h1><p>Filter, review, and export all detected care placement leads</p></div>
+  </div>
+</div>
+
+<main>
+  <!-- Summary cards -->
+  <div class="summary-grid">
+    <div class="sum-card"><div class="sum-label">Total Leads</div><div class="sum-value" id="s-total">—</div><div class="sum-sub">All time</div></div>
+    <div class="sum-card yellow"><div class="sum-label">New</div><div class="sum-value" id="s-new">—</div><div class="sum-sub">Unreviewed</div></div>
+    <div class="sum-card"><div class="sum-label">Reviewed</div><div class="sum-value" id="s-reviewed">—</div><div class="sum-sub">In progress</div></div>
+    <div class="sum-card green"><div class="sum-label">Contacted</div><div class="sum-value" id="s-contacted">—</div><div class="sum-sub">Reached out</div></div>
+    <div class="sum-card reddit"><div class="sum-label">Reddit</div><div class="sum-value" id="s-reddit">—</div></div>
+    <div class="sum-card twitter"><div class="sum-label">Twitter/X</div><div class="sum-value" id="s-twitter">—</div></div>
+    <div class="sum-card green"><div class="sum-label">With Email</div><div class="sum-value" id="s-email">—</div><div class="sum-sub">Contactable</div></div>
+    <div class="sum-card"><div class="sum-label">With Phone</div><div class="sum-value" id="s-phone">—</div><div class="sum-sub">Contactable</div></div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filter-panel">
+    <h3>Filter Leads</h3>
+    <div class="filter-row">
+      <div class="filter-field grow"><label>Search</label><input type="text" id="f-search" placeholder="Author, title, location, keyword..." /></div>
+      <div class="filter-field">
+        <label>Status</label>
+        <select id="f-status">
+          <option value="">All Statuses</option>
+          <option value="new">New</option>
+          <option value="reviewed">Reviewed</option>
+          <option value="contacted">Contacted</option>
+          <option value="closed">Closed</option>
+        </select>
+      </div>
+      <div class="filter-field">
+        <label>Platform</label>
+        <select id="f-platform">
+          <option value="">All Platforms</option>
+          <option value="reddit">Reddit</option>
+          <option value="twitter">Twitter/X</option>
+        </select>
+      </div>
+      <div class="filter-field">
+        <label>Has Contact</label>
+        <select id="f-contact">
+          <option value="">Any</option>
+          <option value="email">Has Email</option>
+          <option value="phone">Has Phone</option>
+        </select>
+      </div>
+      <div class="filter-field"><label>City</label><input type="text" id="f-city" placeholder="e.g. Roseville" /></div>
+      <div class="filter-field">
+        <label>State</label>
+        <select id="f-state">
+          <option value="">All States</option>
+          <option>AL</option><option>AK</option><option>AZ</option><option>AR</option>
+          <option>CA</option><option>CO</option><option>CT</option><option>DE</option>
+          <option>FL</option><option>GA</option><option>HI</option><option>ID</option>
+          <option>IL</option><option>IN</option><option>IA</option><option>KS</option>
+          <option>KY</option><option>LA</option><option>ME</option><option>MD</option>
+          <option>MA</option><option>MI</option><option>MN</option><option>MS</option>
+          <option>MO</option><option>MT</option><option>NE</option><option>NV</option>
+          <option>NH</option><option>NJ</option><option>NM</option><option>NY</option>
+          <option>NC</option><option>ND</option><option>OH</option><option>OK</option>
+          <option>OR</option><option>PA</option><option>RI</option><option>SC</option>
+          <option>SD</option><option>TN</option><option>TX</option><option>UT</option>
+          <option>VT</option><option>VA</option><option>WA</option><option>WV</option>
+          <option>WI</option><option>WY</option><option>DC</option>
+        </select>
+      </div>
+      <div class="filter-field"><label>ZIP Code</label><input type="text" id="f-zip" placeholder="e.g. 95678" maxlength="5" style="min-width:100px" /></div>
+      <div class="filter-field"><label>From Date</label><input type="date" id="f-from" /></div>
+      <div class="filter-field"><label>To Date</label><input type="date" id="f-to" /></div>
+      <button class="btn btn-teal" onclick="applyFilters()">Apply Filters</button>
+      <button class="btn btn-outline" onclick="clearFilters()">Clear</button>
+    </div>
+  </div>
+
+  <!-- Results bar -->
+  <div class="results-bar">
+    <p class="results-info" id="results-info">Loading...</p>
+    <div class="export-actions">
+      <button class="btn btn-yellow" onclick="exportCSV()">⬇ Export CSV</button>
+      <button class="btn btn-teal" onclick="exportPrint()">🖨 Print Report</button>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-wrap">
+    <table id="leads-table">
+      <thead>
+        <tr>
+          <th onclick="sortBy('detected_at')">Date Detected <span class="sort-arrow">↕</span></th>
+          <th onclick="sortBy('platform')">Platform <span class="sort-arrow">↕</span></th>
+          <th onclick="sortBy('author')">Author <span class="sort-arrow">↕</span></th>
+          <th>Title / Post</th>
+          <th onclick="sortBy('location')">Location <span class="sort-arrow">↕</span></th>
+          <th>Email</th>
+          <th>Phone</th>
+          <th>Keywords Matched</th>
+          <th onclick="sortBy('post_created')">Post Date <span class="sort-arrow">↕</span></th>
+          <th onclick="sortBy('status')">Status <span class="sort-arrow">↕</span></th>
+        </tr>
+      </thead>
+      <tbody id="table-body">
+        <tr><td colspan="10" style="text-align:center;padding:3rem;color:#94a3b8">Loading...</td></tr>
+      </tbody>
+    </table>
+    <div class="pagination" id="pagination" style="display:none"></div>
+  </div>
+</main>
+
+<!-- Detail modal -->
+<div class="overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-title">Lead Detail</h2>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="detail-grid" id="detail-grid"></div>
+    <div class="content-box" id="modal-content"></div>
+    <div class="modal-actions">
+      <select class="status-select" id="modal-status">
+        <option value="new">New</option>
+        <option value="reviewed">Reviewed</option>
+        <option value="contacted">Contacted</option>
+        <option value="closed">Closed</option>
+      </select>
+      <input class="notes-input" type="text" id="modal-notes" placeholder="Add notes..." />
+      <button class="btn btn-green" onclick="saveLead()">Save</button>
+      <button class="btn btn-outline" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<footer>&copy; 2024 Care Leads Agent &mdash; Assisted Living Monitoring Platform</footer>
+
+<script>
+let currentLeadId = null;
+let currentOffset = 0;
+const PAGE_SIZE   = 50;
+let sortCol = 'detected_at', sortDir = 'desc';
+let allLeadsCache = [];
+
+fetch('/api/auth/me').then(r=>r.json()).then(u=>{ if(u.full_name) document.getElementById('user-name').textContent=u.full_name.split(' ')[0]; });
+
+async function loadStats() {
+  const s = await fetch('/api/stats').then(r=>r.json());
+  document.getElementById('s-total').textContent     = s.total;
+  document.getElementById('s-new').textContent       = s.new;
+  document.getElementById('s-reviewed').textContent  = s.reviewed;
+  document.getElementById('s-contacted').textContent = s.contacted;
+  document.getElementById('s-reddit').textContent    = s.byPlatform.find(p=>p.platform==='reddit')?.n  || 0;
+  document.getElementById('s-twitter').textContent   = s.byPlatform.find(p=>p.platform==='twitter')?.n || 0;
+}
+
+function getFilters() {
+  return {
+    search:   document.getElementById('f-search').value.trim(),
+    status:   document.getElementById('f-status').value,
+    platform: document.getElementById('f-platform').value,
+    contact:  document.getElementById('f-contact').value,
+    city:     document.getElementById('f-city').value.trim(),
+    state:    document.getElementById('f-state').value,
+    zip:      document.getElementById('f-zip').value.trim(),
+    from:     document.getElementById('f-from').value,
+    to:       document.getElementById('f-to').value
+  };
+}
+
+async function loadLeads(offset=0) {
+  currentOffset = offset;
+  const f = getFilters();
+  const params = new URLSearchParams({
+    search: f.search, status: f.status, platform: f.platform,
+    city: f.city, state: f.state, zip: f.zip,
+    from: f.from, to: f.to, limit: 10000, offset: 0
+  });
+  const data = await fetch(`/api/leads?${params}`).then(r=>r.json());
+
+  // Client-side contact filter
+  let rows = data.rows;
+  if (f.contact === 'email') rows = rows.filter(r=>r.email);
+  if (f.contact === 'phone') rows = rows.filter(r=>r.phone);
+
+  // Client-side sort
+  rows.sort((a,b) => {
+    const va = a[sortCol]||'', vb = b[sortCol]||'';
+    return sortDir==='asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+  });
+
+  allLeadsCache = rows;
+
+  // Stats on filtered set
+  document.getElementById('s-email').textContent = rows.filter(r=>r.email).length;
+  document.getElementById('s-phone').textContent = rows.filter(r=>r.phone).length;
+
+  // Paginate
+  const total = rows.length;
+  const page  = rows.slice(offset, offset + PAGE_SIZE);
+  document.getElementById('results-info').innerHTML = `Showing <strong>${offset+1}–${Math.min(offset+PAGE_SIZE,total)}</strong> of <strong>${total}</strong> leads`;
+
+  const tbody = document.getElementById('table-body');
+  if (!page.length) {
+    tbody.innerHTML = `<tr><td colspan="10"><div class="empty-state"><div class="icon">📭</div><p>No leads match your filters.</p></div></td></tr>`;
+    document.getElementById('pagination').style.display = 'none';
+    return;
+  }
+
+  tbody.innerHTML = page.map(r=>`
+    <tr onclick="openModal('${r.id}')">
+      <td style="white-space:nowrap">${fmtDate(r.detected_at)}</td>
+      <td><span class="platform-badge platform-${r.platform}">${r.platform==='reddit'?'🟠':'🔵'} ${r.platform}</span></td>
+      <td class="truncate">${esc(r.author||'—')}</td>
+      <td class="truncate">${esc(r.title||r.content||'—')}</td>
+      <td class="truncate">${r.location?`📍 ${esc(r.location)}`:(r.state||r.city||r.zip)?`📍 ${esc([r.city,r.state,r.zip].filter(Boolean).join(', '))}`:'<span class="no-contact">—</span>'}</td>
+      <td>${r.email?`<span class="has-contact">✉ ${esc(r.email)}</span>`:'<span class="no-contact">—</span>'}</td>
+      <td>${r.phone?`<span class="has-contact">📞 ${esc(r.phone)}</span>`:'<span class="no-contact">—</span>'}</td>
+      <td>${(r.keywords||'').split(',').slice(0,3).map(k=>`<span class="keyword-pill">${esc(k.trim())}</span>`).join('')}</td>
+      <td style="white-space:nowrap">${r.post_created?fmtDate(r.post_created):'—'}</td>
+      <td><span class="status-badge status-${r.status}">${r.status}</span></td>
+    </tr>`).join('');
+
+  // Pagination
+  const totalPages = Math.ceil(total/PAGE_SIZE);
+  const curPage    = Math.floor(offset/PAGE_SIZE);
+  if (totalPages > 1) {
+    let pages = '';
+    for (let i=0;i<totalPages;i++) {
+      pages += `<button class="page-btn${i===curPage?' active':''}" onclick="loadLeads(${i*PAGE_SIZE})">${i+1}</button>`;
+    }
+    document.getElementById('pagination').innerHTML =
+      `<button class="page-btn" onclick="loadLeads(${Math.max(0,offset-PAGE_SIZE)})" ${offset===0?'disabled':''}>← Prev</button>
+       ${pages}
+       <button class="page-btn" onclick="loadLeads(${Math.min((totalPages-1)*PAGE_SIZE,offset+PAGE_SIZE)})" ${curPage>=totalPages-1?'disabled':''}>Next →</button>
+       <span class="page-info">Page ${curPage+1} of ${totalPages}</span>`;
+    document.getElementById('pagination').style.display = 'flex';
+  } else {
+    document.getElementById('pagination').style.display = 'none';
+  }
+}
+
+function applyFilters() { loadLeads(0); }
+function clearFilters() {
+  ['f-search','f-from','f-to','f-city','f-zip'].forEach(id=>document.getElementById(id).value='');
+  ['f-status','f-platform','f-contact','f-state'].forEach(id=>document.getElementById(id).value='');
+  loadLeads(0);
+}
+
+function sortBy(col) {
+  if (sortCol===col) sortDir = sortDir==='asc'?'desc':'asc';
+  else { sortCol=col; sortDir='desc'; }
+  document.querySelectorAll('thead th').forEach(th=>th.classList.remove('sorted'));
+  loadLeads(currentOffset);
+}
+
+async function openModal(id) {
+  currentLeadId = id;
+  const r = await fetch(`/api/leads/${id}`).then(res=>res.json());
+  document.getElementById('modal-title').textContent = r.title || r.content?.slice(0,80) || 'Lead Detail';
+  document.getElementById('modal-content').textContent = r.content || '(No content)';
+  document.getElementById('modal-status').value = r.status || 'new';
+  document.getElementById('modal-notes').value  = r.notes  || '';
+  document.getElementById('detail-grid').innerHTML = [
+    ['Date Detected', fmtDate(r.detected_at)],
+    ['Platform',      `<span class="platform-badge platform-${r.platform}">${r.platform}</span>`],
+    ['Author',        esc(r.author||'—')],
+    ['Subreddit',     r.subreddit?`r/${esc(r.subreddit)}`:'—'],
+    ['City',          esc(r.city||'—')],
+    ['State',         esc(r.state||'—')],
+    ['ZIP',           esc(r.zip||'—')],
+    ['Location',      r.location?`📍 ${esc(r.location)}`:'—'],
+    ['Email',         r.email?`<a href="mailto:${esc(r.email)}">✉ ${esc(r.email)}</a>`:'—'],
+    ['Phone',         r.phone?`<a href="tel:${esc(r.phone)}">📞 ${esc(r.phone)}</a>`:'—'],
+    ['Post Date',     r.post_created?fmtDate(r.post_created):'—'],
+    ['Score / Votes', r.score??'—'],
+    ['Source URL',    r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">Open Post ↗</a>`:'—'],
+    ['Keywords',      (r.keywords||'—').split(',').map(k=>`<span class="keyword-pill">${esc(k.trim())}</span>`).join(' ')],
+    ['Status',        `<span class="status-badge status-${r.status}">${r.status}</span>`],
+    ['Notes',         esc(r.notes||'—')]
+  ].map(([l,v])=>`<div class="detail-row"><div class="dl">${l}</div><div class="dv">${v}</div></div>`).join('');
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal(){document.getElementById('modal-overlay').classList.remove('open');currentLeadId=null;}
+
+async function saveLead(){
+  if(!currentLeadId)return;
+  const status=document.getElementById('modal-status').value;
+  const notes=document.getElementById('modal-notes').value;
+  await fetch(`/api/leads/${currentLeadId}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status,notes})});
+  showToast('Lead updated','success');
+  closeModal();
+  loadLeads(currentOffset);
+  loadStats();
+}
+
+function exportCSV(){
+  const f=getFilters();
+  const params=new URLSearchParams({search:f.search,status:f.status,platform:f.platform,city:f.city,state:f.state,zip:f.zip,from:f.from,to:f.to});
+  window.location.href=`/api/leads/export/csv?${params}`;
+}
+
+function exportPrint(){
+  window.print();
+}
+
+function fmtDate(iso){
+  if(!iso)return'—';
+  return new Date(iso).toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'});
+}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function showToast(msg,type='success'){
+  const t=document.getElementById('toast');t.textContent=msg;t.className=`toast ${type} show`;
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+async function logout(){await fetch('/api/auth/logout',{method:'POST'});window.location.href='/login';}
+
+document.getElementById('modal-overlay').addEventListener('click',function(e){if(e.target===this)closeModal();});
+['f-search','f-from','f-to'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')applyFilters();}));
+
+loadStats();
+loadLeads();
+</script>
+</body>
+</html>

@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Dashboard — Care Leads Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--navy:#003865;--teal:#007E8C;--teal-light:#e6f4f5;--yellow:#F5A800;--green:#1a7a4a;--green-light:#e8f7ef;--red:#dc2626;--text:#1a2e3b;--muted:#5a7184;--border:#cfe0e8;--bg:#f2f7f9}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Source Sans 3',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+
+    /* Nav */
+    nav{background:var(--navy);padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:64px;gap:1rem}
+    .logo{display:flex;align-items:center;gap:0.65rem;text-decoration:none;flex-shrink:0}
+    .logo-mark{width:36px;height:36px;background:var(--teal);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:white;font-weight:800}
+    .logo-name{font-size:1.1rem;font-weight:800;color:white}.logo-tag{font-size:0.65rem;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:0.05em}
+    .nav-links{display:flex;gap:0.25rem}
+    .nav-link{color:rgba(255,255,255,0.7);text-decoration:none;font-size:0.88rem;font-weight:600;padding:0.4rem 0.9rem;border-radius:6px;transition:all 0.15s}
+    .nav-link:hover,.nav-link.active{background:rgba(255,255,255,0.12);color:white}
+    .nav-right{display:flex;align-items:center;gap:0.75rem;flex-shrink:0}
+    .live-pill{display:flex;align-items:center;gap:0.4rem;background:rgba(255,255,255,0.1);border-radius:20px;padding:0.3rem 0.85rem;font-size:0.78rem;font-weight:600;color:white}
+    .live-dot{width:8px;height:8px;background:#4ade80;border-radius:50%;animation:pulse 1.8s infinite}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.3}}
+    .btn-logout{padding:0.38rem 0.9rem;background:transparent;border:1.5px solid rgba(255,255,255,0.3);border-radius:6px;color:rgba(255,255,255,0.8);font-size:0.82rem;font-weight:600;font-family:'Source Sans 3',sans-serif;cursor:pointer;transition:all 0.15s}
+    .btn-logout:hover{background:rgba(255,255,255,0.1);color:white}
+    .accent-bar{height:4px;background:var(--yellow)}
+
+    main{flex:1;max-width:1200px;margin:0 auto;padding:1.75rem 1.5rem 3rem;width:100%}
+
+    /* Stats row */
+    .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:1rem;margin-bottom:1.75rem}
+    .stat-card{background:white;border-radius:11px;border:1px solid var(--border);border-top:3px solid var(--teal);padding:1.1rem 1.25rem;box-shadow:0 2px 8px rgba(0,56,101,0.05)}
+    .stat-card .s-label{font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:var(--muted)}
+    .stat-card .s-value{font-size:2rem;font-weight:800;color:var(--navy);line-height:1.1;margin-top:0.3rem}
+    .stat-card .s-sub{font-size:0.75rem;color:var(--muted);margin-top:0.2rem}
+    .stat-card.new{border-top-color:var(--yellow)}.stat-card.new .s-value{color:#92400e}
+    .stat-card.reddit{border-top-color:#ff4500}.stat-card.twitter{border-top-color:#1d9bf0}
+
+    /* Scan bar */
+    .scan-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;background:white;border-radius:10px;border:1px solid var(--border);padding:0.9rem 1.25rem;margin-bottom:1.5rem;box-shadow:0 1px 6px rgba(0,56,101,0.04)}
+    .scan-info{font-size:0.85rem;color:var(--muted)}.scan-info strong{color:var(--text)}
+    .scan-actions{display:flex;gap:0.6rem;align-items:center}
+    .btn{padding:0.5rem 1.1rem;border:none;border-radius:7px;font-size:0.85rem;font-weight:700;font-family:'Source Sans 3',sans-serif;cursor:pointer;transition:background 0.15s,transform 0.1s;display:inline-flex;align-items:center;gap:0.4rem}
+    .btn:active{transform:scale(0.97)}.btn:disabled{opacity:0.5;cursor:not-allowed}
+    .btn-teal{background:var(--teal);color:white}.btn-teal:hover:not(:disabled){background:#006675}
+    .btn-outline{background:white;color:var(--teal);border:1.5px solid var(--teal)}.btn-outline:hover:not(:disabled){background:var(--teal-light)}
+    .btn-green{background:var(--green);color:white}.btn-green:hover:not(:disabled){background:#155f3a}
+    .spinner{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,0.4);border-top-color:white;border-radius:50%;animation:spin 0.7s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    /* Filters */
+    .filters{display:flex;gap:0.6rem;flex-wrap:wrap;margin-bottom:1.25rem;align-items:center}
+    .filter-select,.filter-input{padding:0.45rem 0.85rem;border:1.5px solid var(--border);border-radius:7px;font-size:0.85rem;font-family:'Source Sans 3',sans-serif;color:var(--text);outline:none;background:white;transition:border-color 0.15s}
+    .filter-select:focus,.filter-input:focus{border-color:var(--teal)}
+    .filter-input{flex:1;min-width:180px}
+
+    /* Leads table */
+    .table-wrap{background:white;border-radius:11px;border:1px solid var(--border);overflow:hidden;box-shadow:0 2px 10px rgba(0,56,101,0.06)}
+    .table-header{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.25rem;border-bottom:1px solid var(--border)}
+    .table-title{font-size:0.88rem;font-weight:700;color:var(--navy)}
+    #lead-count{font-size:0.8rem;color:var(--muted)}
+    table{width:100%;border-collapse:collapse;font-size:0.84rem}
+    thead th{background:#f8fafc;padding:0.7rem 1rem;text-align:left;font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);border-bottom:1px solid var(--border);white-space:nowrap}
+    tbody tr{border-bottom:1px solid #f1f7fa;transition:background 0.1s;cursor:pointer}
+    tbody tr:last-child{border-bottom:none}
+    tbody tr:hover{background:#f8fafc}
+    tbody td{padding:0.75rem 1rem;vertical-align:top;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .platform-badge{display:inline-flex;align-items:center;gap:0.3rem;padding:0.2rem 0.6rem;border-radius:4px;font-size:0.72rem;font-weight:700;text-transform:uppercase}
+    .platform-reddit{background:#fff0e8;color:#c0390c}
+    .platform-twitter{background:#e8f4ff;color:#0369a1}
+    .status-badge{display:inline-block;padding:0.18rem 0.6rem;border-radius:4px;font-size:0.72rem;font-weight:700;text-transform:uppercase}
+    .status-new{background:#fef9c3;color:#854d0e}
+    .status-reviewed{background:#dbeafe;color:#1e40af}
+    .status-contacted{background:var(--green-light);color:var(--green)}
+    .status-closed{background:#f1f5f9;color:#64748b}
+    .keyword-pill{display:inline-block;background:var(--teal-light);color:var(--teal);border-radius:4px;padding:0.1rem 0.45rem;font-size:0.7rem;font-weight:600;margin:0.1rem}
+    .has-contact{color:var(--teal);font-weight:600}
+    .no-contact{color:#cbd5e1}
+    .empty-state{text-align:center;padding:4rem 1rem;color:#94a3b8}
+    .empty-state .icon{font-size:2.5rem;margin-bottom:0.75rem}
+
+    /* Lead detail modal */
+    .overlay{display:none;position:fixed;inset:0;background:rgba(0,30,60,0.5);z-index:100;align-items:flex-start;justify-content:center;padding:2rem 1rem;overflow-y:auto}
+    .overlay.open{display:flex}
+    .modal{background:white;border-radius:14px;border-top:4px solid var(--teal);padding:2rem;width:100%;max-width:640px;box-shadow:0 20px 60px rgba(0,30,60,0.2);margin:auto}
+    .modal-header{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1.5rem}
+    .modal-header h2{font-size:1.05rem;font-weight:800;color:var(--navy);line-height:1.35}
+    .close-btn{background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--muted);flex-shrink:0;line-height:1}
+    .close-btn:hover{color:var(--text)}
+    .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.6rem 1.5rem;margin-bottom:1.25rem}
+    .detail-row{display:flex;flex-direction:column;gap:0.2rem}
+    .detail-row .dl{font-size:0.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em}
+    .detail-row .dv{font-size:0.88rem;color:var(--text);font-weight:500;word-break:break-word}
+    .detail-row .dv a{color:var(--teal);text-decoration:none}.detail-row .dv a:hover{text-decoration:underline}
+    .content-box{background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:0.85rem 1rem;font-size:0.85rem;color:var(--text);line-height:1.6;max-height:200px;overflow-y:auto;margin-bottom:1.25rem;white-space:pre-wrap;word-break:break-word}
+    .modal-actions{display:flex;gap:0.6rem;flex-wrap:wrap;align-items:center}
+    .status-select{padding:0.5rem 0.85rem;border:1.5px solid var(--border);border-radius:7px;font-size:0.85rem;font-family:'Source Sans 3',sans-serif;outline:none;transition:border-color 0.15s}
+    .status-select:focus{border-color:var(--teal)}
+    .notes-input{flex:1;min-width:150px;padding:0.5rem 0.85rem;border:1.5px solid var(--border);border-radius:7px;font-size:0.85rem;font-family:'Source Sans 3',sans-serif;outline:none}
+    .notes-input:focus{border-color:var(--teal)}
+
+    .toast{position:fixed;bottom:1.5rem;right:1.5rem;padding:0.75rem 1.25rem;border-radius:8px;color:white;font-size:0.88rem;font-weight:600;z-index:200;opacity:0;transform:translateY(10px);transition:opacity 0.25s,transform 0.25s;pointer-events:none}
+    .toast.show{opacity:1;transform:translateY(0)}.toast.success{background:var(--green)}.toast.error{background:var(--red)}
+    .new-lead-flash{animation:flashRow 2s ease}
+    @keyframes flashRow{0%,100%{background:white}30%{background:#fef9c3}}
+    footer{background:var(--navy);color:rgba(255,255,255,0.45);text-align:center;padding:1rem;font-size:0.75rem}
+  </style>
+</head>
+<body>
+<nav>
+  <a class="logo" href="/"><div class="logo-mark">📡</div><div><div class="logo-name">Care Leads Agent</div><div class="logo-tag">Social Media Monitoring</div></div></a>
+  <div class="nav-links">
+    <a class="nav-link active" href="/dashboard">Dashboard</a>
+    <a class="nav-link" href="/reports">Reports</a>
+  </div>
+  <div class="nav-right">
+    <div class="live-pill"><span class="live-dot"></span>Live</div>
+    <span style="font-size:0.82rem;color:rgba(255,255,255,0.7)">Hello, <strong id="user-name" style="color:white">...</strong></span>
+    <button class="btn-logout" onclick="logout()">Sign Out</button>
+  </div>
+</nav>
+<div class="accent-bar"></div>
+
+<main>
+  <!-- Stats -->
+  <div class="stats-grid" id="stats-grid">
+    <div class="stat-card"><div class="s-label">Total Leads</div><div class="s-value" id="stat-total">—</div><div class="s-sub">All platforms</div></div>
+    <div class="stat-card new"><div class="s-label">New</div><div class="s-value" id="stat-new">—</div><div class="s-sub">Needs review</div></div>
+    <div class="stat-card"><div class="s-label">Reviewed</div><div class="s-value" id="stat-reviewed">—</div><div class="s-sub">In progress</div></div>
+    <div class="stat-card"><div class="s-label">Contacted</div><div class="s-value" id="stat-contacted">—</div><div class="s-sub">Reached out</div></div>
+    <div class="stat-card reddit"><div class="s-label">Reddit</div><div class="s-value" id="stat-reddit">—</div><div class="s-sub">Posts found</div></div>
+    <div class="stat-card twitter"><div class="s-label">Twitter/X</div><div class="s-value" id="stat-twitter">—</div><div class="s-sub">Tweets found</div></div>
+  </div>
+
+  <!-- Scan bar -->
+  <div class="scan-bar">
+    <div class="scan-info">Last scan: <strong id="last-scan">—</strong> &nbsp;|&nbsp; Next scan in <strong id="next-scan">—</strong></div>
+    <div class="scan-actions">
+      <button class="btn btn-teal" id="scan-btn" onclick="runScan()">▶ Run Scan Now</button>
+      <a class="btn btn-outline" href="/reports">View Reports</a>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters">
+    <input class="filter-input" type="text" id="filter-search" placeholder="Search leads..." oninput="loadLeads()" />
+    <select class="filter-select" id="filter-status" onchange="loadLeads()">
+      <option value="">All Statuses</option>
+      <option value="new">New</option>
+      <option value="reviewed">Reviewed</option>
+      <option value="contacted">Contacted</option>
+      <option value="closed">Closed</option>
+    </select>
+    <select class="filter-select" id="filter-platform" onchange="loadLeads()">
+      <option value="">All Platforms</option>
+      <option value="reddit">Reddit</option>
+      <option value="twitter">Twitter/X</option>
+    </select>
+  </div>
+
+  <!-- Table -->
+  <div class="table-wrap">
+    <div class="table-header">
+      <span class="table-title">Detected Leads</span>
+      <span id="lead-count">Loading...</span>
+    </div>
+    <div id="table-container">
+      <div class="empty-state"><div class="icon">🔍</div><p>Loading leads...</p></div>
+    </div>
+  </div>
+</main>
+
+<!-- Lead detail modal -->
+<div class="overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-title">Lead Details</h2>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <div class="detail-grid" id="detail-grid"></div>
+    <div class="content-box" id="modal-content"></div>
+    <div class="modal-actions">
+      <select class="status-select" id="modal-status">
+        <option value="new">New</option>
+        <option value="reviewed">Reviewed</option>
+        <option value="contacted">Contacted</option>
+        <option value="closed">Closed</option>
+      </select>
+      <input class="notes-input" type="text" id="modal-notes" placeholder="Add notes..." />
+      <button class="btn btn-green" onclick="saveLead()">Save</button>
+      <button class="btn btn-outline" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<footer>&copy; 2024 Care Leads Agent &mdash; Assisted Living Monitoring Platform</footer>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+let currentLeadId = null;
+let nextScanTimer = null;
+let scanIntervalMinutes = 30;
+
+// Load user
+fetch('/api/auth/me').then(r=>r.json()).then(u=>{ if(u.full_name) document.getElementById('user-name').textContent=u.full_name.split(' ')[0]; });
+
+// Stats
+async function loadStats() {
+  const s = await fetch('/api/stats').then(r=>r.json());
+  document.getElementById('stat-total').textContent     = s.total;
+  document.getElementById('stat-new').textContent       = s.new;
+  document.getElementById('stat-reviewed').textContent  = s.reviewed;
+  document.getElementById('stat-contacted').textContent = s.contacted;
+  const reddit  = s.byPlatform.find(p=>p.platform==='reddit')?.n  || 0;
+  const twitter = s.byPlatform.find(p=>p.platform==='twitter')?.n || 0;
+  document.getElementById('stat-reddit').textContent  = reddit;
+  document.getElementById('stat-twitter').textContent = twitter;
+  if (s.lastScan) {
+    const ago = timeAgo(s.lastScan.ran_at);
+    document.getElementById('last-scan').textContent = `${ago} (${s.lastScan.new_leads} new, ${s.lastScan.total_scanned} scanned)`;
+  }
+}
+
+// Load leads
+async function loadLeads() {
+  const search   = document.getElementById('filter-search').value;
+  const status   = document.getElementById('filter-status').value;
+  const platform = document.getElementById('filter-platform').value;
+  const params   = new URLSearchParams({ search, status, platform, limit: 100 });
+  const data = await fetch(`/api/leads?${params}`).then(r=>r.json());
+
+  document.getElementById('lead-count').textContent = `${data.total} lead${data.total!==1?'s':''}`;
+
+  if (!data.rows.length) {
+    document.getElementById('table-container').innerHTML = `<div class="empty-state"><div class="icon">📭</div><p>No leads found matching your filters.</p></div>`;
+    return;
+  }
+
+  document.getElementById('table-container').innerHTML = `
+    <table>
+      <thead><tr>
+        <th>Platform</th><th>Author</th><th>Title / Post</th><th>Location</th>
+        <th>Email</th><th>Phone</th><th>Keywords</th><th>Detected</th><th>Status</th>
+      </tr></thead>
+      <tbody>
+        ${data.rows.map(r=>`
+          <tr id="row-${r.id}" onclick="openModal('${r.id}')">
+            <td><span class="platform-badge platform-${r.platform}">${r.platform==='reddit'?'🟠':'🔵'} ${r.platform}</span></td>
+            <td>${esc(r.author||'—')}</td>
+            <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis">${esc(r.title||r.content||'—')}</td>
+            <td>${r.location?`📍 ${esc(r.location)}`:'<span class="no-contact">—</span>'}</td>
+            <td>${r.email?`<span class="has-contact">✉ ${esc(r.email)}</span>`:'<span class="no-contact">—</span>'}</td>
+            <td>${r.phone?`<span class="has-contact">📞 ${esc(r.phone)}</span>`:'<span class="no-contact">—</span>'}</td>
+            <td>${(r.keywords||'').split(',').slice(0,2).map(k=>`<span class="keyword-pill">${esc(k.trim())}</span>`).join('')}</td>
+            <td style="white-space:nowrap">${fmtDate(r.detected_at)}</td>
+            <td><span class="status-badge status-${r.status}">${r.status}</span></td>
+          </tr>`).join('')}
+      </tbody>
+    </table>`;
+}
+
+// Open detail modal
+async function openModal(id) {
+  currentLeadId = id;
+  const r = await fetch(`/api/leads/${id}`).then(res=>res.json());
+  document.getElementById('modal-title').textContent = r.title || r.content?.slice(0,80) || 'Lead Details';
+  document.getElementById('modal-content').textContent = r.content || '(No content)';
+  document.getElementById('modal-status').value = r.status || 'new';
+  document.getElementById('modal-notes').value  = r.notes  || '';
+
+  document.getElementById('detail-grid').innerHTML = [
+    ['Platform',    `<span class="platform-badge platform-${r.platform}">${r.platform}</span>`],
+    ['Author',      esc(r.author||'—')],
+    ['Subreddit',   r.subreddit ? `r/${esc(r.subreddit)}` : '—'],
+    ['Location',    r.location  ? `📍 ${esc(r.location)}`  : '—'],
+    ['Email',       r.email     ? `<a href="mailto:${esc(r.email)}">✉ ${esc(r.email)}</a>` : '—'],
+    ['Phone',       r.phone     ? `<a href="tel:${esc(r.phone)}">📞 ${esc(r.phone)}</a>` : '—'],
+    ['Post Date',   r.post_created ? fmtDate(r.post_created) : '—'],
+    ['Detected',    fmtDate(r.detected_at)],
+    ['Score',       r.score ?? '—'],
+    ['Source URL',  r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">Open Post ↗</a>` : '—'],
+    ['Keywords',    (r.keywords||'—').split(',').map(k=>`<span class="keyword-pill">${esc(k.trim())}</span>`).join(' ')],
+    ['Status',      `<span class="status-badge status-${r.status}">${r.status}</span>`]
+  ].map(([l,v])=>`<div class="detail-row"><div class="dl">${l}</div><div class="dv">${v}</div></div>`).join('');
+
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); currentLeadId=null; }
+
+async function saveLead() {
+  if (!currentLeadId) return;
+  const status = document.getElementById('modal-status').value;
+  const notes  = document.getElementById('modal-notes').value;
+  await fetch(`/api/leads/${currentLeadId}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status,notes})});
+  showToast('Lead updated','success');
+  closeModal();
+  loadLeads();
+  loadStats();
+}
+
+// Scan
+async function runScan() {
+  const btn = document.getElementById('scan-btn');
+  btn.disabled=true; btn.innerHTML='<span class="spinner"></span> Scanning...';
+  await fetch('/api/scan/run',{method:'POST'});
+  showToast('Scan started — results appear in real time','success');
+  setTimeout(()=>{ btn.disabled=false; btn.innerHTML='▶ Run Scan Now'; }, 5000);
+}
+
+// Real-time socket events
+socket.on('new-lead', lead => {
+  showToast(`New lead from ${lead.platform}: ${lead.author}`, 'success');
+  loadLeads();
+  loadStats();
+});
+socket.on('scan-complete', () => { loadStats(); loadLeads(); });
+socket.on('stats', () => loadStats());
+
+// Countdown timer
+function startCountdown() {
+  const interval = scanIntervalMinutes * 60;
+  let remaining  = interval;
+  clearInterval(nextScanTimer);
+  nextScanTimer = setInterval(() => {
+    remaining--;
+    if (remaining <= 0) { remaining = interval; }
+    const m = Math.floor(remaining / 60), s = remaining % 60;
+    document.getElementById('next-scan').textContent = `${m}m ${String(s).padStart(2,'0')}s`;
+  }, 1000);
+}
+
+// Helpers
+function fmtDate(iso) {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+}
+function timeAgo(iso) {
+  const d = Math.floor((Date.now()-new Date(iso))/1000);
+  if (d<60) return 'Just now'; if (d<3600) return `${Math.floor(d/60)}m ago`;
+  if (d<86400) return `${Math.floor(d/3600)}h ago`; return `${Math.floor(d/86400)}d ago`;
+}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function showToast(msg,type='success'){
+  const t=document.getElementById('toast');t.textContent=msg;t.className=`toast ${type} show`;
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+async function logout(){await fetch('/api/auth/logout',{method:'POST'});window.location.href='/login';}
+
+document.getElementById('modal-overlay').addEventListener('click',function(e){if(e.target===this)closeModal();});
+
+// Init
+loadStats();
+loadLeads();
+startCountdown();
+</script>
+</body>
+</html>
