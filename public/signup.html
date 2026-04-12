@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Create Account — Care Leads Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--navy:#003865;--teal:#007E8C;--teal-light:#e6f4f5;--yellow:#F5A800;--text:#1a2e3b;--muted:#5a7184;--border:#cfe0e8;--bg:#f2f7f9}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Source Sans 3',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+    nav{background:var(--navy);padding:0 2rem;display:flex;align-items:center;height:64px}
+    .logo{display:flex;align-items:center;gap:0.65rem;text-decoration:none}
+    .logo-mark{width:36px;height:36px;background:var(--teal);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:white;font-weight:800}
+    .logo-name{font-size:1.15rem;font-weight:800;color:white}.logo-tag{font-size:0.65rem;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:0.05em}
+    .accent-bar{height:4px;background:var(--yellow)}
+    main{flex:1;display:flex;align-items:flex-start;justify-content:center;padding:2.5rem 1rem 3rem}
+    .card{background:white;border-radius:12px;border:1px solid var(--border);padding:2.25rem 2rem;width:100%;max-width:460px;box-shadow:0 4px 20px rgba(0,56,101,0.08)}
+    .card-header{text-align:center;margin-bottom:1.75rem}
+    .badge{width:56px;height:56px;background:var(--teal-light);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:1.5rem}
+    h1{font-size:1.5rem;font-weight:800;color:var(--navy)}.sub{font-size:0.88rem;color:var(--muted);margin-top:0.3rem}
+    .section-label{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--teal);margin:1.3rem 0 0.8rem;padding-bottom:0.4rem;border-bottom:2px solid var(--teal-light)}
+    .row{display:flex;gap:0.75rem}.row .field{flex:1}
+    .field{display:flex;flex-direction:column;gap:0.3rem;margin-bottom:0.9rem}
+    .field label{font-size:0.75rem;font-weight:700;color:var(--navy);text-transform:uppercase;letter-spacing:0.06em}
+    .req{color:#ef4444}
+    .field input,.field select{padding:0.7rem 0.95rem;border:1.5px solid var(--border);border-radius:7px;font-size:0.93rem;font-family:'Source Sans 3',sans-serif;color:var(--text);outline:none;background:white;transition:border-color 0.15s,box-shadow 0.15s}
+    .field input:focus,.field select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,126,140,0.12)}
+    .strength-bar{height:4px;border-radius:2px;background:#e2eaf2;margin-top:0.4rem;overflow:hidden}
+    .strength-fill{height:100%;border-radius:2px;width:0;transition:width 0.3s,background 0.3s}
+    .strength-label{font-size:0.72rem;color:#94a3b8;margin-top:0.2rem}
+    .btn{width:100%;padding:0.82rem;background:var(--teal);color:white;border:none;border-radius:7px;font-size:1rem;font-weight:700;font-family:'Source Sans 3',sans-serif;cursor:pointer;transition:background 0.15s,transform 0.1s;margin-top:0.5rem}
+    .btn:hover{background:#006675}.btn:active{transform:scale(0.98)}.btn:disabled{opacity:0.55;cursor:not-allowed}
+    .spinner{display:inline-block;width:15px;height:15px;border:2.5px solid rgba(255,255,255,0.4);border-top-color:white;border-radius:50%;animation:spin 0.7s linear infinite;vertical-align:middle;margin-right:0.4rem}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .error-msg{background:#fff4f4;border:1px solid #fbbcbc;color:#b91c1c;padding:0.65rem 0.9rem;border-radius:7px;font-size:0.85rem;margin-bottom:1rem;display:none}
+    .login-row{text-align:center;font-size:0.9rem;color:var(--muted);margin-top:1.25rem}
+    .login-row a{color:var(--teal);font-weight:700;text-decoration:none}.login-row a:hover{text-decoration:underline}
+    footer{text-align:center;padding:1.25rem;font-size:0.75rem;color:#94a3b8;border-top:1px solid var(--border);background:white}
+  </style>
+</head>
+<body>
+<nav>
+  <a class="logo" href="/login">
+    <div class="logo-mark">📡</div>
+    <div><div class="logo-name">Care Leads Agent</div><div class="logo-tag">Social Media Monitoring</div></div>
+  </a>
+</nav>
+<div class="accent-bar"></div>
+<main>
+  <div class="card">
+    <div class="card-header">
+      <div class="badge">👤</div>
+      <h1>Create Account</h1>
+      <p class="sub">Join the Care Leads monitoring platform</p>
+    </div>
+    <div class="error-msg" id="error-msg"></div>
+
+    <p class="section-label">Account Details</p>
+    <div class="field"><label>Full Name <span class="req">*</span></label><input type="text" id="full_name" placeholder="Jane Smith" autocomplete="name"/></div>
+    <div class="row">
+      <div class="field"><label>Email <span class="req">*</span></label><input type="email" id="email" placeholder="you@example.com" autocomplete="email"/></div>
+      <div class="field">
+        <label>Role</label>
+        <select id="role">
+          <option value="agent">Agent</option>
+          <option value="manager">Manager</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+    </div>
+
+    <p class="section-label">Security</p>
+    <div class="field">
+      <label>Password <span class="req">*</span></label>
+      <input type="password" id="password" placeholder="Minimum 8 characters" autocomplete="new-password" oninput="checkStrength(this.value)"/>
+      <div class="strength-bar"><div class="strength-fill" id="sfill"></div></div>
+      <div class="strength-label" id="slabel"></div>
+    </div>
+    <div class="field"><label>Confirm Password <span class="req">*</span></label><input type="password" id="confirm" placeholder="Re-enter password" autocomplete="new-password"/></div>
+
+    <button class="btn" id="signup-btn" onclick="doSignup()">Create Account</button>
+    <p class="login-row">Already have an account? <a href="/login">Sign in</a></p>
+  </div>
+</main>
+<footer>&copy; 2024 Care Leads Agent &mdash; Assisted Living Monitoring Platform</footer>
+<script>
+  function checkStrength(v){
+    const f=document.getElementById('sfill'),l=document.getElementById('slabel');
+    let s=0;if(v.length>=8)s++;if(/[A-Z]/.test(v))s++;if(/[0-9]/.test(v))s++;if(/[^A-Za-z0-9]/.test(v))s++;
+    const levels=[{w:'0%',bg:'#e2eaf2',t:''},{w:'25%',bg:'#ef4444',t:'Weak'},{w:'50%',bg:'#f97316',t:'Fair'},{w:'75%',bg:'#eab308',t:'Good'},{w:'100%',bg:'#22c55e',t:'Strong'}];
+    const lv=levels[s];f.style.width=lv.w;f.style.background=lv.bg;l.textContent=lv.t;l.style.color=lv.bg;
+  }
+  async function doSignup(){
+    const full_name=document.getElementById('full_name').value.trim();
+    const email=document.getElementById('email').value.trim();
+    const password=document.getElementById('password').value;
+    const confirm=document.getElementById('confirm').value;
+    const role=document.getElementById('role').value;
+    if(!full_name){showError('Please enter your full name.');return;}
+    if(!email||!email.includes('@')){showError('Please enter a valid email.');return;}
+    if(!password||password.length<8){showError('Password must be at least 8 characters.');return;}
+    if(password!==confirm){showError('Passwords do not match.');return;}
+    const btn=document.getElementById('signup-btn');
+    btn.disabled=true;btn.innerHTML='<span class="spinner"></span>Creating account...';
+    try{
+      const res=await fetch('/api/auth/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({full_name,email,password,role})});
+      const data=await res.json();
+      if(!res.ok)throw new Error(data.error||'Signup failed');
+      window.location.href='/';
+    }catch(err){showError(err.message);btn.disabled=false;btn.textContent='Create Account';}
+  }
+  function showError(msg){const el=document.getElementById('error-msg');el.textContent=msg;el.style.display='block';el.scrollIntoView({behavior:'smooth',block:'nearest'});}
+</script>
+</body>
+</html>
